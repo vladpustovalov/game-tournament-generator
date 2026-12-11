@@ -55,6 +55,64 @@ function getTournament(id) {
   return { ...tournament, participants };
 }
 
+
+// Автоматическое определение статуса турнира
+function syncTournamentStatus(tournamentId) {
+  const { maxRound } = db.prepare(`
+    SELECT MAX(round_number) AS maxRound
+    FROM matches
+    WHERE tournament_id = ?
+  `).get(tournamentId);
+
+  let status = 'Запланирован';
+
+  if (maxRound !== null) {
+    // Проверяем финальный матч
+    const finalMatch = db.prepare(`
+      SELECT status, winner_id
+      FROM matches
+      WHERE tournament_id = ?
+        AND round_number = ?
+      ORDER BY match_number
+      LIMIT 1
+    `).get(tournamentId, maxRound);
+
+    if (
+      finalMatch?.status === 'completed' &&
+      finalMatch.winner_id !== null
+    ) {
+      status = 'Завершён';
+    } else {
+      // Проверяем, были ли завершены другие матчи
+      const completed = db.prepare(`
+        SELECT COUNT(*) AS count
+        FROM matches
+        WHERE tournament_id = ?
+          AND status = 'completed'
+      `).get(tournamentId).count;
+
+      if (completed > 0) {
+        status = 'В процессе';
+      }
+    }
+  }
+
+  db.prepare(`
+    UPDATE tournaments
+    SET status = ?
+    WHERE id = ?
+  `).run(status, tournamentId);
+
+  return status;
+}
+
+// Синхронизация статусов при запуске backend
+db.prepare('SELECT id FROM tournaments')
+  .all()
+  .forEach((tournament) => {
+    syncTournamentStatus(tournament.id);
+  });
+
 // Проверка сервера
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
@@ -169,6 +227,7 @@ app.post('/api/tournaments/:id/bracket', (req, res) => {
 
   try {
     const bracket = generateBracket(db, req.params.id);
+    syncTournamentStatus(req.params.id);
     res.status(201).json(bracket);
   } catch (error) {
     console.error(error);
@@ -241,6 +300,8 @@ app.post('/api/tournaments/:id/participants', (req, res) => {
 
   transaction();
 
+  syncTournamentStatus(tournamentId);
+
   res.status(201).json(getTournament(tournamentId));
 });
 
@@ -267,6 +328,8 @@ app.delete(
         WHERE id = ? AND tournament_id = ?
       `).run(participantId, tournamentId);
     });
+
+    syncTournamentStatus(tournamentId);
 
     const result = transaction();
 
@@ -335,6 +398,7 @@ app.patch(
 
     transaction();
 
+    syncTournamentStatus(tournamentId);
 
     if (hadBracket) {
       generateBracket(db, tournamentId);
@@ -491,6 +555,8 @@ app.patch('/api/matches/:id/participant', (req, res) => {
 
   transaction();
 
+  syncTournamentStatus(tournamentId);
+
   res.json(getBracket(db, match.tournament_id));
 });
 
@@ -569,6 +635,9 @@ app.patch('/api/matches/:id/winner', (req, res) => {
   });
 
   transaction();
+
+  // Обновляем статус турнира
+  syncTournamentStatus(match.tournament_id);
 
   res.json(getBracket(db, match.tournament_id));
 });

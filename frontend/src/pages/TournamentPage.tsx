@@ -308,7 +308,12 @@ export default function TournamentPage({
                     <p>Турнирная сетка и список участников</p>
                 </div>
 
-                <span className="status status-active">
+                <span className={`status ${tournament.status === 'Завершён'
+                    ? 'status-done'
+                    : tournament.status === 'В процессе'
+                        ? 'status-active'
+                        : 'status-planned'
+                    }`}>
                     {tournament.status}
                 </span>
             </div>

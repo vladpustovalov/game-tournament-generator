@@ -23,7 +23,7 @@ export default function HomePage({
     );
 
     const active = tournaments.filter(
-        (t) => t.status === 'В процессе'
+        (t) => t.status !== 'Завершён'
     ).length;
 
     const players = tournaments.reduce(
