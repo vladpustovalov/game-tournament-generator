@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
 const path = require('node:path');
 
 const express = require('express');
 const cors = require('cors');
+<<<<<<< HEAD
 const crypto = require('node:crypto');
 
 const db = require('./db');
@@ -18,10 +22,22 @@ const {
 } = require('./services/statistics');
 
 const app = express();
+=======
+
+const { syncAllTournamentStatuses } = require('./services/tournamentService');
+const tournamentRoutes = require('./routes/tournaments');
+const participantRoutes = require('./routes/participants');
+const matchRoutes = require('./routes/matches');
+const statisticsRoutes = require('./routes/statistics');
+
+const app = express();
+const PORT = 3000;
+>>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
 
 app.use(cors());
 app.use(express.json());
 
+<<<<<<< HEAD
 const PORT = 3000;
 
 // Получение турнира с участниками
@@ -114,10 +130,17 @@ db.prepare('SELECT id FROM tournaments')
   });
 
 // Проверка сервера
+=======
+// Синхронизация статусов сохранённых турниров при запуске.
+syncAllTournamentStatuses();
+
+// Проверка доступности backend.
+>>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+<<<<<<< HEAD
 // Получение списка турниров
 app.get('/api/tournaments', (req, res) => {
   const rows = db.prepare(`
@@ -691,6 +714,35 @@ app.use((err, req, res, next) => {
   res.status(500).json({
     error: 'Внутренняя ошибка сервера'
   });
+=======
+// API-маршруты.
+app.use('/api/tournaments', tournamentRoutes);
+app.use('/api/tournaments', participantRoutes);
+app.use('/api/matches', matchRoutes);
+app.use('/api/statistics', statisticsRoutes);
+
+// Путь к собранному frontend.
+const frontendPath = path.resolve(__dirname, '../../frontend/dist');
+
+// Раздача файлов сайта.
+app.use(express.static(frontendPath));
+
+// Поддержка переходов между страницами React.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+    return next();
+  }
+
+  res.sendFile(path.join(frontendPath, 'index.html'), (err) => {
+    if (err) next(err);
+  });
+});
+
+// Обработка серверных ошибок.
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+>>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
 });
 
 app.listen(PORT, () => {

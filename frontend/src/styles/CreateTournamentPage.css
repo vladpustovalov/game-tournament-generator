@@ -1,0 +1,71 @@
+.form-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 28px;
+  max-width: 720px;
+}
+
+.form-section h2 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.form-section>p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+.form-section label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 9px;
+  margin-top: 20px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0c1421;
+  color: white;
+  outline: none;
+}
+
+.form-input option {
+  background: #121a29;
+}
+
+.form-note {
+  background: #1d1b3a;
+  border: 1px solid #41396f;
+  border-radius: 9px;
+  padding: 16px;
+  margin-top: 25px;
+}
+
+.form-note strong {
+  font-size: 13px;
+  color: #c4bdff;
+}
+
+.form-note p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 25px;
+}
+
+@media (max-width: 700px) {
+  .form-panel {
+    padding: 18px;
+  }
+}

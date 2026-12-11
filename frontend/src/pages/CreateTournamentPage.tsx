@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CreateTournamentData } from '../types';
+import '../styles/CreateTournamentPage.css';
 
 interface Props {
     onCreate: (data: CreateTournamentData) => void;

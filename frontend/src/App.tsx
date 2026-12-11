@@ -25,7 +25,6 @@ import CreateTournamentPage from './pages/CreateTournamentPage';
 import TournamentPage from './pages/TournamentPage';
 import StatisticsPage from './pages/StatisticsPage';
 
-import './App.css';
 
 function AppLayout() {
   const [tournaments, setTournaments] = useState<Tournament[]>([]);

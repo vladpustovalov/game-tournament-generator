@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Tournament } from '../types';
 import { Link } from 'react-router-dom';
+import '../styles/HomePage.css';
 
 interface Props {
     tournaments: Tournament[];

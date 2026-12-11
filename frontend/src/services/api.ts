@@ -3,6 +3,7 @@ import type {
     CreateTournamentData,
     BracketData,
     TournamentStatistics,
+    GameStatistics,
 } from '../types';
 
 const API_URL = '/api';
@@ -25,12 +26,12 @@ async function request<T>(
     return response.json() as Promise<T>;
 }
 
-// Получение турниров
+// Получение турниров.
 export function getTournaments() {
     return request<Tournament[]>('/tournaments');
 }
 
-// Создание турнира
+// Создание турнира.
 export function createTournament(data: CreateTournamentData) {
     return request<Tournament>('/tournaments', {
         method: 'POST',
@@ -41,14 +42,14 @@ export function createTournament(data: CreateTournamentData) {
     });
 }
 
-// Удаление турнира
+// Удаление турнира.
 export function deleteTournament(id: string) {
     return request<void>(`/tournaments/${encodeURIComponent(id)}`, {
         method: 'DELETE',
     });
 }
 
-// Добавление участника
+// Добавление участника.
 export function addParticipant(tournamentId: string, name: string) {
     return request<Tournament>(
         `/tournaments/${encodeURIComponent(tournamentId)}/participants`,
@@ -62,7 +63,7 @@ export function addParticipant(tournamentId: string, name: string) {
     );
 }
 
-// Удаление участника
+// Удаление участника.
 export function removeParticipant(
     tournamentId: string,
     participantId: number
@@ -75,10 +76,7 @@ export function removeParticipant(
     );
 }
 
-
-
-
-// Изменение порядка участников
+// Изменение порядка участников.
 export function reorderParticipants(
     tournamentId: string,
     participantIds: number[]
@@ -95,15 +93,14 @@ export function reorderParticipants(
     );
 }
 
-
-// Получение существующей сетки
+// Получение существующей сетки.
 export function getBracket(tournamentId: string) {
     return request<BracketData>(
         `/tournaments/${encodeURIComponent(tournamentId)}/bracket`
     );
 }
 
-// Генерация сетки
+// Генерация сетки.
 export function generateBracket(tournamentId: string) {
     return request<BracketData>(
         `/tournaments/${encodeURIComponent(tournamentId)}/bracket`,
@@ -113,10 +110,9 @@ export function generateBracket(tournamentId: string) {
     );
 }
 
-
 type MatchSlot = 1 | 2;
 
-// Изменение соперника
+// Изменение соперника.
 export function updateMatchParticipant(
     matchId: number,
     slot: MatchSlot,
@@ -128,15 +124,11 @@ export function updateMatchParticipant(
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-            slot,
-            participantId,
-            manual,
-        }),
+        body: JSON.stringify({ slot, participantId, manual }),
     });
 }
 
-// Изменение даты
+// Изменение даты.
 export function updateMatchDate(
     matchId: number,
     matchDate: string | null
@@ -150,7 +142,7 @@ export function updateMatchDate(
     });
 }
 
-// Выбор победителя
+// Выбор победителя.
 export function setMatchWinner(
     matchId: number,
     winnerId: number
@@ -164,11 +156,21 @@ export function setMatchWinner(
     });
 }
 
-
-
-// Получение статистики выбранного турнира
+// Статистика выбранного турнира.
 export function getTournamentStatistics(tournamentId: string) {
     return request<TournamentStatistics>(
         `/tournaments/${encodeURIComponent(tournamentId)}/statistics`
+    );
+}
+
+// Список игр, по которым можно построить общую статистику.
+export function getAvailableGames() {
+    return request<string[]>('/statistics/games');
+}
+
+// Общая статистика по всем турнирам выбранной игры.
+export function getGameStatistics(game: string) {
+    return request<GameStatistics>(
+        `/statistics/game?game=${encodeURIComponent(game)}`
     );
 }
