@@ -1,19 +1,3 @@
-<<<<<<< HEAD
-
-function getTournamentStatistics(db, tournamentId) {
-    // Получаем информацию о турнире
-    const tournament = db.prepare(`
-    SELECT
-      id,
-      title,
-      game,
-      date,
-      status,
-      participants_count AS maxParticipants
-    FROM tournaments
-    WHERE id = ?
-  `).get(tournamentId);
-=======
 function getTournamentStatistics(db, tournamentId) {
     const tournament = db.prepare(`
         SELECT
@@ -26,36 +10,11 @@ function getTournamentStatistics(db, tournamentId) {
         FROM tournaments
         WHERE id = ?
     `).get(tournamentId);
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
 
     if (!tournament) {
         return null;
     }
 
-<<<<<<< HEAD
-    // Получаем участников
-    const participants = db.prepare(`
-    SELECT id, name
-    FROM participants
-    WHERE tournament_id = ?
-    ORDER BY position
-  `).all(tournamentId);
-
-    // Получаем матчи турнира
-    const matches = db.prepare(`
-    SELECT
-      round_number,
-      participant1_id,
-      participant2_id,
-      winner_id,
-      status
-    FROM matches
-    WHERE tournament_id = ?
-    ORDER BY round_number, match_number
-  `).all(tournamentId);
-
-    // Инициализируем статистику каждого участника
-=======
     const participants = db.prepare(`
         SELECT id, name
         FROM participants
@@ -75,7 +34,6 @@ function getTournamentStatistics(db, tournamentId) {
         ORDER BY round_number, match_number
     `).all(tournamentId);
 
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
     const playerStats = new Map();
 
     participants.forEach((player) => {
@@ -93,10 +51,6 @@ function getTournamentStatistics(db, tournamentId) {
     let matchesPending = 0;
     let byeCount = 0;
 
-<<<<<<< HEAD
-    // Обрабатываем результаты матчей
-=======
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
     for (const match of matches) {
         if (match.status === 'bye') {
             byeCount++;
@@ -110,21 +64,6 @@ function getTournamentStatistics(db, tournamentId) {
             match.winner_id !== null
         ) {
             const winner = playerStats.get(match.winner_id);
-<<<<<<< HEAD
-
-            const loserId =
-                match.winner_id === match.participant1_id
-                    ? match.participant2_id
-                    : match.winner_id === match.participant2_id
-                        ? match.participant1_id
-                        : null;
-
-            const loser = loserId === null
-                ? null
-                : playerStats.get(loserId);
-
-            // Учитываем только корректный результат
-=======
             const loserId = match.winner_id === match.participant1_id
                 ? match.participant2_id
                 : match.winner_id === match.participant2_id
@@ -132,20 +71,12 @@ function getTournamentStatistics(db, tournamentId) {
                     : null;
             const loser = loserId === null ? null : playerStats.get(loserId);
 
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
             if (!winner || !loser) continue;
 
             winner.wins++;
             winner.matchesPlayed++;
-<<<<<<< HEAD
-
             loser.losses++;
             loser.matchesPlayed++;
-
-=======
-            loser.losses++;
-            loser.matchesPlayed++;
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
             matchesPlayed++;
         } else if (
             match.status === 'pending' &&
@@ -156,21 +87,11 @@ function getTournamentStatistics(db, tournamentId) {
         }
     }
 
-<<<<<<< HEAD
-    // Рассчитываем процент побед
-=======
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
     const leaderboard = [...playerStats.values()]
         .map((player) => ({
             ...player,
             winPercentage: player.matchesPlayed > 0
-<<<<<<< HEAD
-                ? Math.round(
-                    (player.wins / player.matchesPlayed) * 100
-                )
-=======
                 ? Math.round((player.wins / player.matchesPlayed) * 100)
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
                 : 0,
         }))
         .sort((a, b) =>
@@ -179,47 +100,17 @@ function getTournamentStatistics(db, tournamentId) {
             a.losses - b.losses
         );
 
-<<<<<<< HEAD
-    // Количество раундов
-=======
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
     const roundsCount = matches.reduce(
         (max, match) => Math.max(max, match.round_number),
         0
     );
 
-<<<<<<< HEAD
-    // Общее число матчей, необходимое для определения победителя
-    // В Single Elimination: количество участников минус один.
-    const matchesRequired = Math.max(
-        0,
-        participants.length - 1
-    );
-
-    const matchesRemaining = Math.max(
-        0,
-        matchesRequired - matchesPlayed
-    );
-
-=======
     const matchesRequired = Math.max(0, participants.length - 1);
     const matchesRemaining = Math.max(0, matchesRequired - matchesPlayed);
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
     const completionPercentage = matchesRequired > 0
         ? Math.round((matchesPlayed / matchesRequired) * 100)
         : 0;
 
-<<<<<<< HEAD
-    // Определяем победителя только по завершённому финалу
-    let champion = null;
-
-    if (roundsCount > 0) {
-        const finalMatch = matches.find(
-            (match) =>
-                match.round_number === roundsCount &&
-                match.status === 'completed' &&
-                match.winner_id !== null
-=======
     let champion = null;
 
     if (roundsCount > 0) {
@@ -227,7 +118,6 @@ function getTournamentStatistics(db, tournamentId) {
             match.round_number === roundsCount &&
             match.status === 'completed' &&
             match.winner_id !== null
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
         );
 
         if (finalMatch) {
@@ -242,10 +132,6 @@ function getTournamentStatistics(db, tournamentId) {
             ...tournament,
             participantsCount: participants.length,
         },
-<<<<<<< HEAD
-
-=======
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
         summary: {
             totalParticipants: participants.length,
             matchesRequired,
@@ -259,9 +145,6 @@ function getTournamentStatistics(db, tournamentId) {
             totalLosses: matchesPlayed,
             champion,
         },
-<<<<<<< HEAD
-
-=======
         participants: leaderboard,
     };
 }
@@ -429,17 +312,12 @@ function getGameStatistics(db, game) {
             byeCount,
             completionPercentage,
         },
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
         participants: leaderboard,
     };
 }
 
 module.exports = {
     getTournamentStatistics,
-<<<<<<< HEAD
-};
-=======
     getAvailableGames,
     getGameStatistics,
 };
->>>>>>> e99947e (refactor: split large frontend and backend files into smaller modules)
